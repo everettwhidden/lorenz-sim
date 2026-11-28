@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib.pyplot as plt
 
 sigma = 10
 rho = 28
@@ -24,7 +25,13 @@ def rk4_step(f, s: np.ndarray, dt: float) -> np.ndarray:
     return snew
 
 
-if __name__ == "__main__":
-    state = np.array([[1.0, 1.0, 1.0]])
-    print(lorenz(state))
-    print(rk4_step(lorenz, state, 0.01))
+def simulate(state0: np.ndarray, dt: float, steps: int) -> np.ndarray:
+    path = []
+    state = state0
+    for i in range(steps):
+        path.append(state)
+        state = rk4_step(lorenz, state, dt)
+
+    path = np.array(path)
+    return path
+
