@@ -8,19 +8,31 @@ view.camera = scene.TurntableCamera(fov=45, distance=120, center=(0, 0, 25))
 
 # particles
 N = 5000
+K = 50
 state = np.random.normal((1, 1, 1), 0.01, (N, 3))
+history = np.repeat(state[np.newaxis], K, axis=0)
+fade = np.linspace(1.0, 0.0, K)
+colors = np.zeros((K * N, 4))
+colors[:, 0] = 0.3
+colors[:, 1] = 0.6
+colors[:, 2] = 1.0
+colors[:, 3] = np.repeat(fade, N) * 0.15
+colors = colors.astype(np.float32)
 
 markers = scene.visuals.Markers(parent=view.scene)
 markers.set_gl_state("additive", depth_test=False)
 
 def draw():
-    markers.set_data(state.astype(np.float32), size=3, edge_width=0,
-                     face_color=(0.3, 0.6, 1.0, 0.6))
+    markers.set_data(history.reshape(-1, 3).astype(np.float32), size=3, edge_width=0,
+                     face_color=colors)
+    
 
 def update(event):
     global state
     for i in range(3): 
         state = rk4_step(lorenz, state, 0.01)
+        history[1:] = history[:-1]
+        history[0] = state
     draw()
 
 draw()
