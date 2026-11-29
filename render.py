@@ -5,8 +5,8 @@ from lorenz import lorenz, rk4_step
 
 SPEED_LO = 20.0
 SPEED_HI = 250.0
-SLOW = np.array([0.3, 0.3, 1.0])  # purple blue
-FAST = (1.0, 0.35, 0.6)  # pink
+SLOW = np.array([0.35, 0.1, 0.6])    # dark purple
+FAST = np.array([1.0, 0.55, 0.15])   # orange
 
 def speed_colors(state: np.ndarray) -> np.ndarray:
     """state: (N, 3) positions. returns (N, 3) RGB colors based on speed."""
@@ -28,7 +28,7 @@ history = np.repeat(state[np.newaxis], K, axis=0)
 color_history = np.repeat(speed_colors(state)[np.newaxis], K, axis=0)
 fade = np.linspace(1.0, 0.0, K)
 colors = np.zeros((K * N, 4))
-colors[:, 3] = np.repeat(fade, N) * 0.15
+colors[:, 3] = np.repeat(fade, N) * 0.2
 colors = colors.astype(np.float32)
 
 markers = scene.visuals.Markers(parent=view.scene)
@@ -55,4 +55,7 @@ def update(event):
 
 draw()
 timer = app.Timer(interval=1 / 60, connect=update, start=True)
+@canvas.events.close.connect
+def on_close(event):
+    timer.stop()
 app.run()
